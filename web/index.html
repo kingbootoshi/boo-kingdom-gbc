@@ -64,27 +64,67 @@
   kbd { display:inline-block; min-width:20px; padding:3px 5px 2px; margin:0 2px; text-align:center; font:8px var(--px);
     background:linear-gradient(180deg, var(--gold1), var(--gold2)); border:2px solid var(--wood); color:var(--wood); }
   footer { padding:4px 20px 16px; color:var(--cream); font-size:8px; text-align:center; background:var(--dirt); line-height:2.2; }
-  /* touch pad: shown only on touch screens */
-  #pad { display:none; width:100%; max-width:520px; grid-template:"dpad face" auto "select start" auto / 1fr 1fr; gap:14px 0;
-    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action:none; }
-  .dpad { grid-area:dpad; justify-self:center; position:relative; width:150px; height:150px; filter:drop-shadow(4px 4px 0 #0006); }
-  .dpad i { position:absolute; background:var(--ink); border:3px solid var(--wood); }
-  .dpad .h { left:0; right:0; top:33%; bottom:33%; } .dpad .v { top:0; bottom:0; left:33%; right:33%; }
-  .dpad .c { left:33%; right:33%; top:33%; bottom:33%; border:0; }
-  .face { grid-area:face; justify-self:center; align-self:center; position:relative; width:170px; height:122px; }
-  .key { position:absolute; display:flex; align-items:center; justify-content:center; font:16px var(--px);
-    border:3px solid var(--wood); color:var(--wood); box-shadow:4px 4px #0006; background:linear-gradient(180deg, var(--gold1), var(--gold2)); }
-  .key.b { background:linear-gradient(180deg, var(--blue1), var(--blue2)); border-color:#10202e; color:#10202e; }
-  .key.sys { background:linear-gradient(180deg, var(--brown1), var(--brown2)); color:var(--cream); }
-  .key.on { filter:brightness(1.3); transform:translate(2px, 2px); box-shadow:2px 2px #0006; }
-  .face .key { width:72px; height:72px; border-radius:50%; } .face .a { right:0; top:0; } .face .b { left:0; bottom:0; }
-  .sys { position:relative; width:84px; height:32px; font-size:8px; }
-  .select { grid-area:select; justify-self:end; margin-right:11px; } .start { grid-area:start; justify-self:start; margin-left:11px; }
   @media (pointer: coarse) {
-    #pad { display:grid; } .keys, #fs { display:none; }
+    .keys, #fs { display:none; }
     header { padding:10px 14px; } header h1 { font-size:14px; } #ground { gap:12px; padding-top:40px; }
   }
-  :fullscreen #stage { background:var(--sky) url(art/sky.webp) center bottom / cover no-repeat; }
+  #go[hidden], #gb, #menubtn, #resume, #leave { display:none; }
+  /* play mode: the game in a Boo-gold handheld over the dimmed sky; the page is hidden until the player leaves */
+  body.playing { overflow:hidden; }
+  body.playing #gb { display:flex; }
+  #gb { position:fixed; inset:0; z-index:10; align-items:center; justify-content:center; background:var(--sky) url(art/sky.webp) center bottom / cover no-repeat;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action:none; }
+  #gb::before { content:""; position:absolute; inset:0; background:rgba(8,10,28,.62); }
+  .gb-drop { position:relative; filter:drop-shadow(10px 10px 0 rgba(0,0,0,.45)); }
+  .gb-shell { padding:6px; background:var(--wood); clip-path:polygon(0px 30px,0px 20px,10px 20px,10px 10px,20px 10px,20px 0px,30px 0px,calc(100% - 30px) 0px,calc(100% - 20px) 0px,calc(100% - 20px) 10px,calc(100% - 10px) 10px,calc(100% - 10px) 20px,calc(100% - 0px) 20px,calc(100% - 0px) 30px,calc(100% - 0px) calc(100% - 30px),calc(100% - 0px) calc(100% - 20px),calc(100% - 10px) calc(100% - 20px),calc(100% - 10px) calc(100% - 10px),calc(100% - 20px) calc(100% - 10px),calc(100% - 20px) calc(100% - 0px),calc(100% - 30px) calc(100% - 0px),30px calc(100% - 0px),20px calc(100% - 0px),20px calc(100% - 10px),10px calc(100% - 10px),10px calc(100% - 20px),0px calc(100% - 20px),0px calc(100% - 30px)); }
+  .gb-face { position:relative; display:grid; grid-template:"l bz r" auto / var(--wing) auto var(--wing); align-items:center; padding:22px 16px;
+    background:linear-gradient(180deg, #f7cf55, var(--gold2)); clip-path:polygon(0px 30px,0px 20px,10px 20px,10px 10px,20px 10px,20px 0px,30px 0px,calc(100% - 30px) 0px,calc(100% - 20px) 0px,calc(100% - 20px) 10px,calc(100% - 10px) 10px,calc(100% - 10px) 20px,calc(100% - 0px) 20px,calc(100% - 0px) 30px,calc(100% - 0px) calc(100% - 30px),calc(100% - 0px) calc(100% - 20px),calc(100% - 10px) calc(100% - 20px),calc(100% - 10px) calc(100% - 10px),calc(100% - 20px) calc(100% - 10px),calc(100% - 20px) calc(100% - 0px),calc(100% - 30px) calc(100% - 0px),30px calc(100% - 0px),20px calc(100% - 0px),20px calc(100% - 10px),10px calc(100% - 10px),10px calc(100% - 20px),0px calc(100% - 20px),0px calc(100% - 30px));
+    box-shadow:inset 0 10px 0 rgba(255,255,255,.22), inset 0 -12px 0 rgba(0,0,0,.18); }
+  .gb-bezel { grid-area:bz; display:flex; flex-direction:column; align-items:center; gap:8px; padding:30px 36px 12px; background:var(--ink); clip-path:polygon(0px 12px,0px 6px,6px 6px,6px 0px,12px 0px,calc(100% - 12px) 0px,calc(100% - 6px) 0px,calc(100% - 6px) 6px,calc(100% - 0px) 6px,calc(100% - 0px) 12px,calc(100% - 0px) calc(100% - 12px),calc(100% - 0px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 0px),calc(100% - 12px) calc(100% - 0px),12px calc(100% - 0px),6px calc(100% - 0px),6px calc(100% - 6px),0px calc(100% - 6px),0px calc(100% - 12px)); }
+  #gb canvas { outline:4px solid #000; box-shadow:none; }
+  .gb-label { display:flex; gap:14px; align-items:center; height:16px; font-size:10px; letter-spacing:.2em; color:var(--gold1); }
+  .gb-label i { width:10px; height:10px; background:#ff4b4b; box-shadow:0 0 8px #ff4b4b; }
+  .gb-label span { color:var(--blue1); }
+  .gb-l { grid-area:l; } .gb-r { grid-area:r; }
+  .gb-wing { position:relative; align-self:stretch; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  .gb-hint { font-size:7px; color:var(--wood); letter-spacing:.1em; text-align:center; }
+  .gb-dpad { position:relative; width:156px; height:156px; background:var(--wood); clip-path:polygon(52px 0,104px 0,104px 52px,156px 52px,156px 104px,104px 104px,104px 156px,52px 156px,52px 104px,0 104px,0 52px,52px 52px); }
+  .gb-dpad::before { content:""; position:absolute; inset:4px; background:#2a2a3e; clip-path:polygon(49px 0,98px 0,98px 49px,148px 49px,148px 98px,98px 98px,98px 148px,49px 148px,49px 98px,0 98px,0 49px,49px 49px); }
+  .gb-dpad::after { content:""; position:absolute; left:58px; top:58px; width:40px; height:40px; background:rgba(255,255,255,.08); }
+  .gb-ab { position:relative; width:200px; height:170px; }
+  .gb-key { position:absolute; width:84px; height:84px; background:var(--wood); clip-path:polygon(60px 0px,60px 6px,72px 6px,72px 12px,78px 12px,78px 18px,84px 18px,84px 24px,84px 24px,84px 30px,84px 30px,84px 36px,84px 36px,84px 42px,84px 42px,84px 48px,84px 48px,84px 54px,84px 54px,84px 60px,84px 60px,84px 66px,78px 66px,78px 72px,72px 72px,72px 78px,60px 78px,60px 84px,24px 84px,24px 78px,12px 78px,12px 72px,6px 72px,6px 66px,0px 66px,0px 60px,0px 60px,0px 54px,0px 54px,0px 48px,0px 48px,0px 42px,0px 42px,0px 36px,0px 36px,0px 30px,0px 30px,0px 24px,0px 24px,0px 18px,6px 18px,6px 12px,12px 12px,12px 6px,24px 6px,24px 0px); }
+  .gb-key::before { content:attr(data-k); position:absolute; inset:6px; clip-path:polygon(54px 0px,54px 6px,60px 6px,60px 12px,66px 12px,66px 18px,72px 18px,72px 24px,72px 24px,72px 30px,72px 30px,72px 36px,72px 36px,72px 42px,72px 42px,72px 48px,72px 48px,72px 54px,66px 54px,66px 60px,60px 60px,60px 66px,54px 66px,54px 72px,18px 72px,18px 66px,12px 66px,12px 60px,6px 60px,6px 54px,0px 54px,0px 48px,0px 48px,0px 42px,0px 42px,0px 36px,0px 36px,0px 30px,0px 30px,0px 24px,0px 24px,0px 18px,6px 18px,6px 12px,12px 12px,12px 6px,18px 6px,18px 0px); display:flex; align-items:center; justify-content:center;
+    text-transform:uppercase; font-size:18px; color:#10202e; background:linear-gradient(180deg, var(--blue1), var(--blue2));
+    box-shadow:inset -6px -6px 0 rgba(0,0,0,.18), inset 6px 6px 0 rgba(255,255,255,.25); }
+  .gb-key.a { right:6px; top:0; } .gb-key.b { left:6px; top:64px; }
+  .gb-abh { position:absolute; font-size:7px; color:var(--wood); } .gb-abh.a { right:20px; top:92px; } .gb-abh.b { left:24px; top:156px; }
+  .gb-pill { position:relative; width:86px; height:26px; margin-top:40px; background:var(--wood); clip-path:polygon(0px 4px,0px 0px,4px 0px,calc(100% - 4px) 0px,calc(100% - 0px) 0px,calc(100% - 0px) 4px,calc(100% - 0px) calc(100% - 4px),calc(100% - 0px) calc(100% - 0px),calc(100% - 4px) calc(100% - 0px),4px calc(100% - 0px),0px calc(100% - 0px),0px calc(100% - 4px)); }
+  .gb-pill::before { content:""; position:absolute; inset:3px; background:var(--brown2); clip-path:polygon(0px 3px,0px 0px,3px 0px,calc(100% - 3px) 0px,calc(100% - 0px) 0px,calc(100% - 0px) 3px,calc(100% - 0px) calc(100% - 3px),calc(100% - 0px) calc(100% - 0px),calc(100% - 3px) calc(100% - 0px),3px calc(100% - 0px),0px calc(100% - 0px),0px calc(100% - 3px)); }
+  #gb .on { filter:brightness(1.35); }
+  .gb-brand { position:absolute; left:20px; bottom:0; font-size:9px; color:var(--wood); letter-spacing:.15em; }
+  .gb-spk { position:absolute; right:18px; bottom:0; display:grid; grid-template-columns:repeat(4, 8px); gap:8px; }
+  .gb-spk i { width:8px; height:8px; background:var(--wood); opacity:.55; }
+  #gb.compact .gb-face { padding:10px; }
+  #gb.compact .gb-bezel { padding:12px 14px 6px; gap:6px; }
+  #gb.compact .gb-label { height:12px; font-size:8px; }
+  #gb.compact .gb-dpad, #gb.compact .gb-ab { transform:scale(.75); margin:-20px 0; }
+  #gb.compact .gb-pill { margin-top:0; }
+  #gb.compact .gb-brand, #gb.compact .gb-spk { display:none; }
+  #gb.portrait .gb-face { grid-template:"bz bz" auto "l r" 250px / 1fr 1fr; padding:6px 6px 0; }
+  #gb.portrait .gb-wing { min-width:0; }
+  @media (max-width: 389px) { #gb.portrait .gb-ab { transform:scale(.8); } }
+  #gb.portrait .gb-bezel { padding:16px 8px 8px; gap:6px; }
+  #gb.portrait .gb-label { height:14px; font-size:8px; }
+  #gb.portrait .gb-pill { margin-top:6px; }
+  #gb.portrait .gb-brand, #gb.portrait .gb-spk { display:none; }
+  @media (pointer: coarse) { .gb-kb { display:none; } }
+  body.playing #menubtn { display:inline-flex; position:fixed; top:12px; right:12px; z-index:12; height:36px; padding:0 12px; font-size:8px; }
+  body.playing .bar { display:none; }
+  body.playing.menu .bar { display:flex; flex-direction:column; align-items:stretch; position:fixed; z-index:13; left:50%; top:50%;
+    transform:translate(-50%, -50%); padding:18px; background:rgba(26,26,46,.96); border:3px solid var(--wood);
+    box-shadow:6px 6px #0006, 0 0 0 100vmax rgba(16,32,46,.55); }
+  body.playing #resume, body.playing #leave { display:inline-flex; }
+  body.playing #msg { position:fixed; z-index:12; left:0; right:0; top:60px; padding:0 16px; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -99,11 +139,29 @@
     <div id="go" role="button" tabindex="0"><strong class="btn" id="gotext">Loading</strong><span class="outline" id="gonote">Sound on. Your progress saves in this browser.</span></div>
   </div>
 </div>
+<button class="btn brown" id="menubtn" title="Menu (M)">Menu</button>
+<div id="gb">
+  <div class="gb-drop"><div class="gb-shell"><div class="gb-face">
+    <div class="gb-wing gb-l">
+      <div class="gb-dpad" data-k="dpad"></div><div class="gb-hint gb-kb">WASD / ARROWS</div>
+      <div class="gb-pill" data-k="select"></div><div class="gb-hint">SELECT<span class="gb-kb"> · SHIFT</span></div>
+      <div class="gb-brand">BOOTOSHI</div>
+    </div>
+    <div class="gb-bezel"><div id="slot"></div><div class="gb-label"><i></i>BOO QUEST<span>v2.0</span></div></div>
+    <div class="gb-wing gb-r">
+      <div class="gb-ab"><div class="gb-key b" data-k="b"></div><div class="gb-key a" data-k="a"></div><div class="gb-abh a gb-kb">ENTER</div><div class="gb-abh b gb-kb">ESC</div></div>
+      <div class="gb-pill" data-k="start"></div><div class="gb-hint">START<span class="gb-kb"> · SPACE</span></div>
+      <div class="gb-spk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div></div></div>
+</div>
 <main id="ground">
   <div class="bar">
+    <button class="btn" id="resume">Back to game</button>
     <button class="btn" id="dl" disabled>Download save</button>
     <button class="btn blue" id="ul" disabled>Load save file</button>
     <button class="btn brown" id="fs">Full screen</button>
+    <button class="btn brown" id="leave">Leave game</button>
     <input type="file" id="file" accept=".sav,.srm" hidden>
   </div>
   <div id="msg" class="outline" aria-live="polite"></div>
@@ -111,11 +169,6 @@
     <div><b>MOVE</b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> arrows numpad <kbd>8</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd></div>
     <div><b>A</b><kbd>ENTER</kbd> <b>B</b><kbd>ESC</kbd><kbd>BKSP</kbd></div>
     <div><b>START</b><kbd>SPACE</kbd> <b>SELECT</b><kbd>SHIFT</kbd></div>
-  </div>
-  <div id="pad">
-    <div class="dpad" data-k="dpad"><i class="h"></i><i class="v"></i><i class="c"></i></div>
-    <div class="face"><div class="key b" data-k="b">B</div><div class="key a" data-k="a">A</div></div>
-    <div class="key sys select" data-k="select">SELECT</div><div class="key sys start" data-k="start">START</div>
   </div>
 </main>
 <footer>
@@ -130,16 +183,47 @@ const $ = s => document.querySelector(s);
 const ROM_URL = "boo-quest.gbc", SAVE_KEY = "boo-quest-save", SAVE_NAME = "boo-quest.sav";
 const TICKS_PER_SEC = 4194304, AUDIO_FRAMES = 4096, AUDIO_LATENCY = 0.1, MAX_STEP = 5 / 60;
 const EVENT_NEW_FRAME = 1, EVENT_AUDIO_BUFFER_FULL = 2, EVENT_UNTIL_TICKS = 4;
-const say = t => { $("#msg").textContent = t; };
+let sayTimer = 0;
+const say = t => {
+  $("#msg").textContent = t;
+  clearTimeout(sayTimer);
+  if (playing()) sayTimer = setTimeout(() => { $("#msg").textContent = ""; }, 6000);
+};
+const playing = () => document.body.classList.contains("playing");
+const menuOpen = () => document.body.classList.contains("menu");
 
-// The screen takes the biggest 10:9 box the stage allows, in whole pixels once that is 2x or more.
+// The screen is sized in whole screen pixels so every game pixel is the same size.
+const whole = (w, h, dpr) => Math.floor(Math.min(w * dpr / 160, h * dpr / 144));
+function size(c, n, dpr, w, h) {
+  const cw = n >= 1 ? 160 * n / dpr : Math.min(w, h * 160 / 144);
+  c.style.width = cw + "px"; c.style.height = cw * 144 / 160 + "px";
+  return cw;
+}
+// Handheld chrome in CSS px around the screen. Wide: controls on both sides (compact trims it for small windows). Upright: controls below.
+const GB = { margin: 12, wingMin: 120, wingMax: 230, full: [116, 122], compact: [60, 68], tall: [40, 80], tallControls: 250 };
 function fit() {
-  const r = $("#stage").getBoundingClientRect();
-  let w = Math.min(r.width, r.height * 160 / 144);
-  const px = Math.floor(w / 160);
-  if (px >= 2) w = px * 160;
-  const c = $("#lcd");
-  c.style.width = Math.floor(w) + "px"; c.style.height = Math.floor(w * 144 / 160) + "px";
+  const c = $("#lcd"), dpr = devicePixelRatio || 1;
+  if (playing()) {
+    const W = innerWidth, H = innerHeight, gb = $("#gb");
+    const wideBox = ([x, y]) => [W - 2 * GB.margin - x - 2 * GB.wingMin, H - 2 * GB.margin - y];
+    const full = whole(...wideBox(GB.full), dpr), fullW = 160 * full / dpr;
+    const roomy = fullW * 144 / 160 >= 420 && (W - 2 * GB.margin - GB.full[0] - fullW) / 2 >= 190;
+    const chrome = roomy ? GB.full : GB.compact;
+    const wide = roomy ? full : whole(...wideBox(GB.compact), dpr);
+    const tallBox = [W - GB.tall[0], H - GB.tall[1] - GB.tallControls];
+    const tall = whole(...tallBox, dpr);
+    const upright = tall > wide;
+    const cw = upright ? size(c, tall, dpr, ...tallBox) : size(c, wide, dpr, ...wideBox(chrome));
+    const wing = Math.max(GB.wingMin, Math.min(GB.wingMax, Math.floor((W - 2 * GB.margin - chrome[0] - cw) / 2)));
+    gb.style.setProperty("--wing", wing + "px");
+    gb.classList.toggle("portrait", upright);
+    gb.classList.toggle("compact", !upright && !roomy);
+    return;
+  }
+  const s = $("#stage"), cs = getComputedStyle(s);
+  const w = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  size(c, whole(w, h, dpr), dpr, w, h);
   const go = $("#go");
   go.style.inset = "auto"; go.style.width = c.style.width; go.style.height = c.style.height;
 }
@@ -242,14 +326,17 @@ function sync() {
     if (on === held[k]) continue;
     held[k] = on;
     player?.setKey(JOYP[k], on);
-    $(`#pad [data-k="${k}"]`)?.classList.toggle("on", on);
+    $(`#gb [data-k="${k}"]`)?.classList.toggle("on", on);
   }
 }
 addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === "KeyM" && playing()) { e.preventDefault(); setMenu(!menuOpen()); return; }
+  if (menuOpen()) { if (e.code === "Escape") { e.preventDefault(); setMenu(false); } return; }
   const k = KEYMAP[e.code];
-  if (!k || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!k) return;
   e.preventDefault();
-  if (!player) { start(); return; }
+  if (!player || !playing()) { start(); return; }
   keyboard.set(e.code, k); player.wake(); sync();
 });
 addEventListener("keyup", e => { if (keyboard.delete(e.code)) { e.preventDefault(); sync(); } });
@@ -268,14 +355,14 @@ function touches(e) {
   e.preventDefault();
   touch.clear();
   for (const t of e.touches) {
-    const el = document.elementFromPoint(t.clientX, t.clientY)?.closest("#pad [data-k]");
+    const el = document.elementFromPoint(t.clientX, t.clientY)?.closest("#gb [data-k]");
     if (!el) continue;
     if (el.dataset.k === "dpad") dpadDirs(el, t.clientX, t.clientY).forEach(k => touch.add(k));
     else touch.add(el.dataset.k);
   }
   player?.wake(); sync();
 }
-for (const ev of ["touchstart", "touchmove", "touchend", "touchcancel"]) $("#pad").addEventListener(ev, touches, { passive: false });
+for (const ev of ["touchstart", "touchmove", "touchend", "touchcancel"]) $("#gb").addEventListener(ev, touches, { passive: false });
 
 // Boot: the emulator and the ROM load first; the game starts on the first click, tap or key (browsers need one for sound).
 let mod = null, rom = null, audio = null, player = null;
@@ -285,17 +372,56 @@ function boot() {
   player.play();
   $("#dl").disabled = false;
 }
+// Play mode shows only the game. It is a history entry, so the browser's Back button leaves it.
+function enterPlay() {
+  if (!playing()) { document.body.classList.add("playing"); if (!history.state?.play) history.pushState({ play: 1 }, "", "#play"); }
+  $("#go").hidden = true;
+  $("#slot").append($("#lcd"));
+  fit();
+  player.play();
+}
+function exitPlay() {
+  document.body.classList.remove("playing", "menu");
+  if (document.fullscreenElement) document.exitFullscreen();
+  player?.pause();
+  $("#gotext").textContent = "Back to the game"; $("#gonote").textContent = "Your game is paused.";
+  $("#go").hidden = false;
+  $("#stage").prepend($("#lcd"));
+  fit();
+}
+addEventListener("popstate", () => { if (playing() && !history.state?.play) exitPlay(); });
+if (location.hash === "#play") history.replaceState(null, "", location.pathname + location.search);
+function setMenu(open) {
+  document.body.classList.toggle("menu", open);
+  keyboard.clear(); sync();
+  if (open) { player?.pause(); $("#resume").focus(); } else player?.play();
+}
+// True full screen only where the page can keep Esc as B (Chrome, Edge). Elsewhere Esc would throw the player out of it.
+const escStaysB = !!navigator.keyboard?.lock;
+async function fullScreen() {
+  if (!document.documentElement.requestFullscreen) return;   // iPhone Safari has no full screen for pages
+  await document.documentElement.requestFullscreen().catch(() => {});
+  navigator.keyboard?.lock?.(["Escape"]).catch(() => {});   // hold Esc to leave full screen
+}
 function start() {
-  if (player || !rom) return;
-  audio = new (window.AudioContext || window.webkitAudioContext)();
-  $("#go").remove();
-  boot();
-  setInterval(() => { if (!document.hidden) player.storeIfChanged(); }, 1000);
-  document.addEventListener("visibilitychange", () => document.hidden ? player.pause() : player.play());
-  addEventListener("pagehide", () => player.pause());
-  addEventListener("pointerdown", () => player.wake(), true);
+  if (!rom) return;
+  if (!player) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    boot();
+    setInterval(() => { if (!document.hidden) player.storeIfChanged(); }, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) player.pause(); else if (playing() && !menuOpen()) player.play();
+    });
+    addEventListener("pagehide", () => player.pause());
+    addEventListener("pointerdown", () => player.wake(), true);
+  }
+  enterPlay();
+  if (escStaysB) fullScreen();
 }
 $("#go").addEventListener("click", start);
+$("#menubtn").onclick = () => setMenu(true);
+$("#resume").onclick = () => setMenu(false);
+$("#leave").onclick = () => { if (history.state?.play) history.back(); else exitPlay(); };
 
 $("#dl").onclick = () => {
   if (!player) return;
@@ -323,13 +449,15 @@ $("#file").onchange = async () => {
   player = null;
   localStorage.setItem(SAVE_KEY, toB64(bytes));
   boot();
+  if (playing()) setMenu(false); else player.pause();
   say(`Loaded ${f.name}. Pick CONTINUE on the title screen.`);
 };
 
 $("#fs").onclick = async () => {
   if (document.fullscreenElement) return document.exitFullscreen();
-  await $("#stage").requestFullscreen();
-  navigator.keyboard?.lock?.(["Escape"]).catch(() => {});   // Chrome: Esc stays B; hold Esc to leave full screen
+  if (!playing()) start();
+  await fullScreen();
+  if (!escStaysB) say("In this browser Esc also leaves full screen. Backspace is B too.");
 };
 document.addEventListener("fullscreenchange", () => setTimeout(fit, 50));
 
