@@ -2,3 +2,5 @@
 *.sav
 .agent/
 .DS_Store
+web/dist/
+.wrangler/

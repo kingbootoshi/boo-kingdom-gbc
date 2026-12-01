@@ -1,4 +1,4 @@
-# Boo Kingdom: game guide
+# Boo Quest: game guide
 
 This guide explains how the game works. It has no story spoilers.
 

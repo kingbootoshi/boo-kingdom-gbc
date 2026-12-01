@@ -1,4 +1,4 @@
-# Boo Kingdom
+# Boo Quest
 
 A Game Boy Color RPG. You are King Bootoshi, and your kingdom just split apart.
 
@@ -10,23 +10,24 @@ He can't. That's the game.
 
 ## Download
 
-Get `boo-kingdom.gbc` from the [latest release](../../releases/latest).
+Get `boo-kingdom.gbc` from the [latest release](../../releases/latest). Version 2.0 has Chapter 1 and Chapter 2.
 
 - Game Boy Color only (it won't run on the original grey Game Boy)
-- 512 KB ROM, MBC5 with 32 KB battery save
-- About 30 to 45 minutes to finish, depending on your choices
+- 1 MB ROM, MBC5 with 32 KB battery save
 
 ## What's inside
 
-- **Befriend Boos, don't catch them.** 8 Boos to bring home, each with a flaw that causes trouble and is also their power.
+- **Befriend Boos, don't catch them.** 11 Boos to bring home, each with a flaw that causes trouble and is also their power.
 - **Dice for everything.** A d20 spins on screen and you stop it with A. Fights, locks, climbs, lies and jokes all roll.
 - **Choices the world remembers.** Be kind, bossy or silly. The Boos notice, and they talk about it.
 - **Turn-based battles** with weak spots, crits, fumbles, and flaw meters that go off when you least want them to.
 - **Trust battles.** Some Boos you can't fight. You calm them down while the corruption attacks you both.
 - **A home that grows.** Give each Boo a job at the Glade and watch it rebuild.
+- **Two chapters.** Finish Chapter 1 and the kingdom opens up for Chapter 2.
+- **Quests, a shop and rides.** Take jobs from the quest board, buy gadgets from Toupe, and ride out of the Royal Garage.
 - **Talking portraits** with blinking eyes and moving mouths.
-- **An original chiptune soundtrack.** 9 songs, all 4 Game Boy sound channels.
-- **Campfire saves** into the cartridge's battery memory.
+- **An original chiptune soundtrack.** 13 songs, all 4 Game Boy sound channels.
+- **Campfire saves** into the cartridge's battery memory, with 3 save slots.
 
 ![Talking to the Wizard](screenshots/talk.png) ![A choice](screenshots/choice.png)
 ![A dice check](screenshots/dice.png) ![A battle](screenshots/battle.png)
@@ -43,15 +44,15 @@ You need the setup from ModRetro's [DevDay quickstart guide](https://modretro.co
 3. Give your agent this prompt:
 
 ```
-Use the ModRetro Chromatic plugin to flash Boo Kingdom to the cartridge in my connected Chromatic.
+Use the ModRetro Chromatic plugin to flash Boo Quest to the cartridge in my connected Chromatic.
 Download the ROM from https://github.com/kingbootoshi/boo-kingdom-gbc/releases/latest/download/boo-kingdom.gbc
-It is an original homebrew game, 512 KB, MBC5 with battery save.
+It is an original homebrew game, 1 MB, MBC5 with battery save.
 After flashing, tell me to turn the Chromatic off and on to start it.
 ```
 
 Flashing replaces the game that is on that cartridge now.
 
-Want to try it before you flash? Ask your agent: `Stream a live demo of the Boo Kingdom ROM to my connected Chromatic.` The game runs on your computer and the Chromatic shows it. Nothing is written to your cartridge.
+Want to try it before you flash? Ask your agent: `Stream a live demo of the Boo Quest ROM to my connected Chromatic.` The game runs on your computer and the Chromatic shows it. Nothing is written to your cartridge.
 
 ### On a computer
 
@@ -67,7 +68,7 @@ Copy the ROM to a flash cartridge, like an EverDrive GB X7, or write it to an MB
 
 ### Updates keep your save
 
-A new version of the ROM loads a save from an older version. In an emulator, replace the `.gbc` and keep your `.sav` file next to it with the same name.
+A new version of the ROM loads a save from an older version, v1.0 included. In an emulator, replace the `.gbc` and keep your `.sav` file next to it with the same name.
 
 New to the game? Read the [game guide](GUIDE.md). It has no story spoilers.
 

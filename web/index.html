@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Boo Quest: play the Game Boy Color RPG in your browser</title>
+<meta name="description" content="Boo Quest is a Game Boy Color RPG by Bootoshi. Befriend Boos, roll dice for everything, and rebuild the Boo Kingdom. Play free in your browser. Your progress saves.">
+<link rel="canonical" href="https://boos.quest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boo Quest">
+<meta property="og:url" content="https://boos.quest/">
+<meta property="og:title" content="Boo Quest: play it in your browser">
+<meta property="og:description" content="A Game Boy Color RPG. Befriend Boos, roll dice for everything, rebuild the kingdom. Free to play, and your progress saves.">
+<meta property="og:image" content="https://boos.quest/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Boo Quest title screen on a Game Boy Color">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kingbootoshi">
+<meta name="twitter:creator" content="@kingbootoshi">
+<meta name="twitter:title" content="Boo Quest: play it in your browser">
+<meta name="twitter:description" content="A Game Boy Color RPG. Befriend Boos, roll dice for everything, rebuild the kingdom. Free to play, and your progress saves.">
+<meta name="twitter:image" content="https://boos.quest/og.png">
+<meta name="theme-color" content="#09090d">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root { --bg:#09090d; --p:#7c3aed; --p2:#a78bfa; --key:#1f1830; --line:rgba(167,139,250,.45); --dim:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:#fff; overscroll-behavior:none;
+    font:15px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; }
+  body { display:flex; flex-direction:column; min-height:100%; }
+  a { color:var(--p2); }
+  header { display:flex; align-items:center; gap:14px; padding:12px 20px; }
+  header h1 { margin:0; font:800 20px system-ui; letter-spacing:.02em; }
+  header .sp { flex:1; }
+  header a.btn, button.btn { font:600 14px system-ui; color:#fff; text-decoration:none; cursor:pointer;
+    padding:8px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.07); }
+  button.btn:hover, header a.btn:hover { background:rgba(255,255,255,.14); }
+  button.btn:disabled { opacity:.4; cursor:default; }
+  main { flex:1; display:flex; flex-direction:column; align-items:center; gap:16px; padding:0 16px 20px; min-height:0; }
+  #stage { position:relative; flex:1; width:100%; min-height:0; display:flex; align-items:center; justify-content:center; }
+  canvas { display:block; background:#000; image-rendering:pixelated; image-rendering:crisp-edges; border-radius:6px;
+    box-shadow:0 0 0 1px rgba(167,139,250,.3), 0 18px 60px rgba(124,58,237,.3); }
+  #go { position:absolute; inset:0; display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
+    background:rgba(9,9,13,.72); border-radius:6px; cursor:pointer; text-align:center; padding:16px; }
+  #go strong { font:800 22px system-ui; padding:14px 30px; border-radius:16px; background:var(--p); border:1px solid var(--p2); }
+  #go span { color:var(--dim); font-size:14px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+  #msg { min-height:20px; color:var(--dim); font-size:14px; text-align:center; }
+  .keys { display:grid; grid-template-columns:repeat(3, auto); gap:6px 26px; color:var(--dim); font-size:14px; }
+  .keys b { color:#fff; font-weight:600; }
+  kbd { display:inline-block; min-width:22px; padding:1px 6px; margin:0 1px; border-radius:6px; text-align:center;
+    background:var(--key); border:1px solid var(--line); color:#fff; font:600 12px ui-monospace, monospace; }
+  footer { padding:10px 20px 16px; color:rgba(255,255,255,.45); font-size:13px; text-align:center; }
+  footer a { color:rgba(255,255,255,.7); }
+  /* touch pad: shown only on touch screens */
+  #pad { display:none; width:100%; max-width:520px; grid-template:"dpad face" auto "select start" auto / 1fr 1fr; gap:14px 0;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action:none; }
+  .dpad { grid-area:dpad; justify-self:center; position:relative; width:150px; height:150px; }
+  .dpad i { position:absolute; background:var(--key); border:1px solid var(--line); }
+  .dpad .h { left:0; right:0; top:33%; bottom:33%; border-radius:10px; } .dpad .v { top:0; bottom:0; left:33%; right:33%; border-radius:10px; }
+  .dpad .c { left:33%; right:33%; top:33%; bottom:33%; border:0; }
+  .face { grid-area:face; justify-self:center; align-self:center; position:relative; width:170px; height:122px; }
+  .key { position:absolute; display:flex; align-items:center; justify-content:center; background:var(--key);
+    border:1px solid var(--line); color:rgba(255,255,255,.8); font:700 20px system-ui; }
+  .key.on { background:var(--p); border-color:var(--p2); color:#fff; }
+  .face .key { width:72px; height:72px; border-radius:50%; } .face .a { right:0; top:0; } .face .b { left:0; bottom:0; }
+  .sys { position:relative; width:76px; height:30px; border-radius:15px; font:600 12px system-ui; letter-spacing:.04em; }
+  .select { grid-area:select; justify-self:end; margin-right:11px; } .start { grid-area:start; justify-self:start; margin-left:11px; }
+  @media (pointer: coarse) {
+    #pad { display:grid; } .keys, #fs { display:none; }
+    main { gap:12px; } header { padding:10px 14px; } header h1 { font-size:17px; }
+  }
+  :fullscreen #stage { background:var(--bg); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Boo Quest</h1>
+  <span class="sp"></span>
+  <a class="btn" href="https://github.com/kingbootoshi/boo-kingdom-gbc/releases/latest">Get the ROM</a>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="lcd" width="160" height="144" aria-label="Game screen"></canvas>
+    <div id="go" role="button" tabindex="0"><strong id="gotext">Loading</strong><span id="gonote">Sound on. Your progress saves in this browser.</span></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="dl" disabled>Download save</button>
+    <button class="btn" id="ul">Load save file</button>
+    <button class="btn" id="fs">Full screen</button>
+    <input type="file" id="file" accept=".sav,.srm" hidden>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="keys">
+    <div><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows or numpad <kbd>8</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd></div>
+    <div><b>A</b> <kbd>Enter</kbd> &nbsp; <b>B</b> <kbd>Esc</kbd> or <kbd>Backspace</kbd></div>
+    <div><b>Start</b> <kbd>Space</kbd> &nbsp; <b>Select</b> <kbd>Shift</kbd></div>
+  </div>
+  <div id="pad">
+    <div class="dpad" data-k="dpad"><i class="h"></i><i class="v"></i><i class="c"></i></div>
+    <div class="face"><div class="key b" data-k="b">B</div><div class="key a" data-k="a">A</div></div>
+    <div class="key sys select" data-k="select">SELECT</div><div class="key sys start" data-k="start">START</div>
+  </div>
+</main>
+<footer>
+  Made by Bootoshi (<a href="https://x.com/kingbootoshi">@kingbootoshi</a>). Read the
+  <a href="https://github.com/kingbootoshi/boo-kingdom-gbc/blob/master/GUIDE.md">game guide</a>.
+  Runs on <a href="https://github.com/binji/binjgb">binjgb</a> (MIT).
+</footer>
+<script src="emu/binjgb.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const ROM_URL = "boo-quest.gbc", SAVE_KEY = "boo-quest-save", SAVE_NAME = "boo-quest.sav";
+const TICKS_PER_SEC = 4194304, AUDIO_FRAMES = 4096, AUDIO_LATENCY = 0.1, MAX_STEP = 5 / 60;
+const EVENT_NEW_FRAME = 1, EVENT_AUDIO_BUFFER_FULL = 2, EVENT_UNTIL_TICKS = 4;
+const say = t => { $("#msg").textContent = t; };
+
+// The screen takes the biggest 10:9 box the stage allows, in whole pixels once that is 2x or more.
+function fit() {
+  const r = $("#stage").getBoundingClientRect();
+  let w = Math.min(r.width, r.height * 160 / 144);
+  const px = Math.floor(w / 160);
+  if (px >= 2) w = px * 160;
+  const c = $("#lcd");
+  c.style.width = Math.floor(w) + "px"; c.style.height = Math.floor(w * 144 / 160) + "px";
+  const go = $("#go");
+  go.style.inset = "auto"; go.style.width = c.style.width; go.style.height = c.style.height;
+}
+addEventListener("resize", fit);
+fit();
+
+function toB64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x2000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x2000));
+  return btoa(s);
+}
+const fromB64 = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+class Player {
+  constructor(mod, rom, audio) {
+    this.mod = mod; this.audio = audio;
+    const size = (rom.byteLength + 0x7fff) & ~0x7fff;
+    const romPtr = mod._malloc(size);
+    new Uint8Array(mod.HEAP8.buffer, romPtr, size).fill(0).set(new Uint8Array(rom));
+    this.e = mod._emulator_new_simple(romPtr, size, audio.sampleRate, AUDIO_FRAMES, 2);
+    if (!this.e) throw new Error("The game file did not load.");
+    this.joy = mod._joypad_new();
+    mod._emulator_set_default_joypad_callback(this.e, this.joy);
+    this.ctx = $("#lcd").getContext("2d", { alpha: false });
+    this.image = this.ctx.createImageData(160, 144);
+    this.leftover = 0; this.last = 0; this.raf = 0; this.soundAt = 0;
+    const saved = localStorage.getItem(SAVE_KEY);
+    if (saved) this.writeRam(fromB64(saved));
+  }
+  // HEAP8 can be replaced when the wasm memory grows, so views are made fresh each time.
+  view(ptr, size) { return new Uint8Array(this.mod.HEAP8.buffer, ptr, size); }
+  withRam(cb) {
+    const f = this.mod._ext_ram_file_data_new(this.e);
+    try { return cb(f, this.view(this.mod._get_file_data_ptr(f), this.mod._get_file_data_size(f))); }
+    finally { this.mod._file_data_delete(f); }
+  }
+  ramSize() { return this.withRam((f, buf) => buf.byteLength); }
+  readRam() { return this.withRam((f, buf) => { this.mod._emulator_write_ext_ram(this.e, f); return buf.slice(); }); }
+  writeRam(bytes) {
+    return this.withRam((f, buf) => {
+      if (buf.byteLength !== bytes.byteLength) return false;
+      buf.set(bytes); this.mod._emulator_read_ext_ram(this.e, f); return true;
+    });
+  }
+  store() { localStorage.setItem(SAVE_KEY, toB64(this.readRam())); }
+  storeIfChanged() { if (this.mod._emulator_was_ext_ram_updated(this.e)) this.store(); }
+  setKey(name, down) { this.mod["_set_joyp_" + name](this.e, down ? 1 : 0); }
+  play() { if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(t => this.tick(t)); } this.wake(); }
+  pause() { cancelAnimationFrame(this.raf); this.raf = 0; this.storeIfChanged(); }
+  wake() { if (this.audio.state === "suspended") this.audio.resume(); }
+  destroy() {
+    this.pause();
+    // emulator_delete frees the ROM buffer too; freeing it again here corrupts the heap.
+    this.mod._emulator_delete(this.e); this.mod._joypad_delete(this.joy);
+  }
+  tick(ms) {
+    this.raf = requestAnimationFrame(t => this.tick(t));
+    const sec = ms / 1000, dt = Math.min(Math.max(sec - (this.last || sec), 0), MAX_STEP);
+    this.last = sec;
+    const m = this.mod, until = m._emulator_get_ticks_f64(this.e) + dt * TICKS_PER_SEC - this.leftover;
+    for (;;) {
+      const ev = m._emulator_run_until_f64(this.e, until);
+      if (ev & EVENT_NEW_FRAME) this.image.data.set(this.view(m._get_frame_buffer_ptr(this.e), m._get_frame_buffer_size(this.e)));
+      if (ev & EVENT_AUDIO_BUFFER_FULL) this.pushSound();
+      if (ev & EVENT_UNTIL_TICKS) break;
+    }
+    this.leftover = (m._emulator_get_ticks_f64(this.e) - until) | 0;
+    this.ctx.putImageData(this.image, 0, 0);
+  }
+  pushSound() {
+    const ctx = this.audio;
+    if (ctx.state !== "running") { this.soundAt = 0; return; }
+    const sound = this.view(this.mod._get_audio_buffer_ptr(this.e), this.mod._get_audio_buffer_capacity(this.e));
+    const now = ctx.currentTime;
+    if (this.soundAt < now) this.soundAt = now + AUDIO_LATENCY;
+    const buf = ctx.createBuffer(2, AUDIO_FRAMES, ctx.sampleRate), l = buf.getChannelData(0), r = buf.getChannelData(1);
+    for (let i = 0; i < AUDIO_FRAMES; i++) { l[i] = sound[2 * i] / 255; r[i] = sound[2 * i + 1] / 255; }
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.connect(ctx.destination); src.start(this.soundAt);
+    this.soundAt += AUDIO_FRAMES / ctx.sampleRate;
+  }
+}
+
+// Input: keyboard and touch both feed one set of held buttons.
+const BUTTONS = ["up", "down", "left", "right", "a", "b", "start", "select"];
+const JOYP = { up: "up", down: "down", left: "left", right: "right", a: "A", b: "B", start: "start", select: "select" };
+const KEYMAP = {
+  KeyW: "up", KeyA: "left", KeyS: "down", KeyD: "right",
+  ArrowUp: "up", ArrowLeft: "left", ArrowDown: "down", ArrowRight: "right",
+  Numpad8: "up", Numpad4: "left", Numpad5: "down", Numpad2: "down", Numpad6: "right",
+  Enter: "a", NumpadEnter: "a", Escape: "b", Backspace: "b",
+  Space: "start", ShiftLeft: "select", ShiftRight: "select",
+};
+const held = Object.fromEntries(BUTTONS.map(k => [k, false]));
+const keyboard = new Map(), touch = new Set();
+function sync() {
+  const now = new Set([...keyboard.values(), ...touch]);
+  for (const k of BUTTONS) {
+    const on = now.has(k);
+    if (on === held[k]) continue;
+    held[k] = on;
+    player?.setKey(JOYP[k], on);
+    $(`#pad [data-k="${k}"]`)?.classList.toggle("on", on);
+  }
+}
+addEventListener("keydown", e => {
+  const k = KEYMAP[e.code];
+  if (!k || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  if (!player) { start(); return; }
+  keyboard.set(e.code, k); player.wake(); sync();
+});
+addEventListener("keyup", e => { if (keyboard.delete(e.code)) { e.preventDefault(); sync(); } });
+addEventListener("blur", () => { keyboard.clear(); sync(); });
+
+// A finger on the d-pad picks the direction from its angle; diagonals get a narrower slice.
+function dpadDirs(el, x, y) {
+  const r = el.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+  if (Math.hypot(dx, dy) < r.width * 0.12) return [];
+  const a = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, out = [];
+  if (a < 75 || a > 285) out.push("right"); if (a > 105 && a < 255) out.push("left");
+  if (a > 15 && a < 165) out.push("down"); if (a > 195 && a < 345) out.push("up");
+  return out;
+}
+function touches(e) {
+  e.preventDefault();
+  touch.clear();
+  for (const t of e.touches) {
+    const el = document.elementFromPoint(t.clientX, t.clientY)?.closest("#pad [data-k]");
+    if (!el) continue;
+    if (el.dataset.k === "dpad") dpadDirs(el, t.clientX, t.clientY).forEach(k => touch.add(k));
+    else touch.add(el.dataset.k);
+  }
+  player?.wake(); sync();
+}
+for (const ev of ["touchstart", "touchmove", "touchend", "touchcancel"]) $("#pad").addEventListener(ev, touches, { passive: false });
+
+// Boot: the emulator and the ROM load first; the game starts on the first click, tap or key (browsers need one for sound).
+let mod = null, rom = null, audio = null, player = null;
+function boot() {
+  player?.destroy();
+  player = new Player(mod, rom, audio);
+  player.play();
+  $("#dl").disabled = false;
+}
+function start() {
+  if (player || !rom) return;
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  $("#go").remove();
+  boot();
+  setInterval(() => { if (!document.hidden) player.storeIfChanged(); }, 1000);
+  document.addEventListener("visibilitychange", () => document.hidden ? player.pause() : player.play());
+  addEventListener("pagehide", () => player.pause());
+  addEventListener("pointerdown", () => player.wake(), true);
+}
+$("#go").addEventListener("click", start);
+
+$("#dl").onclick = () => {
+  if (!player) return;
+  player.store();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([player.readRam()], { type: "application/octet-stream" }));
+  a.download = SAVE_NAME;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  say(`Saved ${SAVE_NAME} to your downloads. It also works in other Game Boy emulators.`);
+};
+$("#ul").onclick = () => $("#file").click();
+$("#file").onchange = async () => {
+  const f = $("#file").files[0];
+  if (!f) return;
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  $("#file").value = "";
+  if (!player) start();
+  if (bytes.byteLength !== player.ramSize()) {
+    say(`That file isn't a Boo Quest save (${bytes.byteLength} bytes, a save is ${player.ramSize()}).`);
+    return;
+  }
+  if (localStorage.getItem(SAVE_KEY) && !confirm("Load this file? It replaces the progress saved in this browser. Download your current save first if you want to keep it.")) return;
+  localStorage.setItem(SAVE_KEY, toB64(bytes));
+  boot();
+  say(`Loaded ${f.name}. Pick CONTINUE on the title screen.`);
+};
+
+$("#fs").onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  await $("#stage").requestFullscreen();
+  navigator.keyboard?.lock?.(["Escape"]).catch(() => {});   // Chrome: Esc stays B; hold Esc to leave full screen
+};
+document.addEventListener("fullscreenchange", () => setTimeout(fit, 50));
+
+(async () => {
+  [mod, rom] = await Promise.all([Binjgb(), fetch(ROM_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })]);
+  $("#gotext").textContent = matchMedia("(pointer: coarse)").matches ? "Tap to play" : "Click or press Enter to play";
+  if (localStorage.getItem(SAVE_KEY)) $("#gonote").textContent = "Your save from last time is here. Pick CONTINUE.";
+})().catch(() => { $("#gotext").textContent = "The game couldn't load"; $("#gonote").textContent = "Reload the page to try again."; });
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "boo-quest",
+  "compatibility_date": "2026-11-20",
+  "assets": { "directory": "./dist" },
+  "workers_dev": false,
+  "routes": [{ "pattern": "boos.quest/*", "zone_name": "boos.quest" }]
+}
