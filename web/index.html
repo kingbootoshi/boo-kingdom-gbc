@@ -84,7 +84,24 @@
     #pad { display:grid; } .keys, #fs { display:none; }
     header { padding:10px 14px; } header h1 { font-size:14px; } #ground { gap:12px; padding-top:40px; }
   }
-  :fullscreen #stage { background:var(--sky) url(art/sky.webp) center bottom / cover no-repeat; }
+  #go[hidden], #menubtn, #resume, #leave { display:none; }
+  /* play mode: the game alone over the pixel sky; the page is hidden until the player leaves */
+  body.playing { overflow:hidden; }
+  body.playing #sky { position:fixed; inset:0; z-index:10; }
+  body.playing header { display:none; }
+  body.playing #stage { padding:12px; }
+  body.playing canvas { outline:none; box-shadow:8px 8px 0 #0006; }
+  body.playing #menubtn { display:inline-flex; position:fixed; top:12px; right:12px; z-index:12; height:36px; padding:0 12px; font-size:8px; }
+  body.playing .bar { display:none; }
+  body.playing.menu .bar { display:flex; flex-direction:column; align-items:stretch; position:fixed; z-index:13; left:50%; top:50%;
+    transform:translate(-50%, -50%); padding:18px; background:rgba(26,26,46,.96); border:3px solid var(--wood);
+    box-shadow:6px 6px #0006, 0 0 0 100vmax rgba(16,32,46,.55); }
+  body.playing #resume, body.playing #leave { display:inline-flex; }
+  body.playing #msg { position:fixed; z-index:12; left:0; right:0; top:60px; padding:0 16px; pointer-events:none; }
+  @media (pointer: coarse) {
+    body.playing #pad { position:fixed; z-index:11; left:50%; transform:translateX(-50%); bottom:max(16px, env(safe-area-inset-bottom)); }
+    body.playing #stage { padding-bottom:236px; }
+  }
 </style>
 </head>
 <body>
@@ -99,11 +116,14 @@
     <div id="go" role="button" tabindex="0"><strong class="btn" id="gotext">Loading</strong><span class="outline" id="gonote">Sound on. Your progress saves in this browser.</span></div>
   </div>
 </div>
+<button class="btn brown" id="menubtn" title="Menu (M)">Menu</button>
 <main id="ground">
   <div class="bar">
+    <button class="btn" id="resume">Back to game</button>
     <button class="btn" id="dl" disabled>Download save</button>
     <button class="btn blue" id="ul" disabled>Load save file</button>
     <button class="btn brown" id="fs">Full screen</button>
+    <button class="btn brown" id="leave">Leave game</button>
     <input type="file" id="file" accept=".sav,.srm" hidden>
   </div>
   <div id="msg" class="outline" aria-live="polite"></div>
@@ -130,16 +150,24 @@ const $ = s => document.querySelector(s);
 const ROM_URL = "boo-quest.gbc", SAVE_KEY = "boo-quest-save", SAVE_NAME = "boo-quest.sav";
 const TICKS_PER_SEC = 4194304, AUDIO_FRAMES = 4096, AUDIO_LATENCY = 0.1, MAX_STEP = 5 / 60;
 const EVENT_NEW_FRAME = 1, EVENT_AUDIO_BUFFER_FULL = 2, EVENT_UNTIL_TICKS = 4;
-const say = t => { $("#msg").textContent = t; };
+let sayTimer = 0;
+const say = t => {
+  $("#msg").textContent = t;
+  clearTimeout(sayTimer);
+  if (playing()) sayTimer = setTimeout(() => { $("#msg").textContent = ""; }, 6000);
+};
+const playing = () => document.body.classList.contains("playing");
+const menuOpen = () => document.body.classList.contains("menu");
 
-// The screen takes the biggest 10:9 box the stage allows, in whole pixels once that is 2x or more.
+// The screen takes the biggest 10:9 box the stage allows, sized in whole screen pixels so every game pixel is the same size.
 function fit() {
-  const r = $("#stage").getBoundingClientRect();
-  let w = Math.min(r.width, r.height * 160 / 144);
-  const px = Math.floor(w / 160);
-  if (px >= 2) w = px * 160;
+  const s = $("#stage"), cs = getComputedStyle(s);
+  const w = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const dpr = devicePixelRatio || 1, scale = Math.floor(Math.min(w * dpr / 160, h * dpr / 144));
+  const cw = scale >= 1 ? 160 * scale / dpr : Math.min(w, h * 160 / 144);
   const c = $("#lcd");
-  c.style.width = Math.floor(w) + "px"; c.style.height = Math.floor(w * 144 / 160) + "px";
+  c.style.width = cw + "px"; c.style.height = cw * 144 / 160 + "px";
   const go = $("#go");
   go.style.inset = "auto"; go.style.width = c.style.width; go.style.height = c.style.height;
 }
@@ -246,10 +274,13 @@ function sync() {
   }
 }
 addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === "KeyM" && playing()) { e.preventDefault(); setMenu(!menuOpen()); return; }
+  if (menuOpen()) { if (e.code === "Escape") { e.preventDefault(); setMenu(false); } return; }
   const k = KEYMAP[e.code];
-  if (!k || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!k) return;
   e.preventDefault();
-  if (!player) { start(); return; }
+  if (!player || !playing()) { start(); return; }
   keyboard.set(e.code, k); player.wake(); sync();
 });
 addEventListener("keyup", e => { if (keyboard.delete(e.code)) { e.preventDefault(); sync(); } });
@@ -285,17 +316,53 @@ function boot() {
   player.play();
   $("#dl").disabled = false;
 }
+// Play mode shows only the game. It is a history entry, so the browser's Back button leaves it.
+function enterPlay() {
+  if (!playing()) { document.body.classList.add("playing"); history.pushState({ play: 1 }, "", "#play"); }
+  $("#go").hidden = true;
+  fit();
+  player.play();
+}
+function exitPlay() {
+  document.body.classList.remove("playing", "menu");
+  if (document.fullscreenElement) document.exitFullscreen();
+  player?.pause();
+  $("#gotext").textContent = "Back to the game"; $("#gonote").textContent = "Your game is paused.";
+  $("#go").hidden = false;
+  fit();
+}
+addEventListener("popstate", () => { if (playing() && !history.state?.play) exitPlay(); });
+if (location.hash === "#play") history.replaceState(null, "", location.pathname + location.search);
+function setMenu(open) {
+  document.body.classList.toggle("menu", open);
+  keyboard.clear(); sync();
+  if (open) { player?.pause(); $("#resume").focus(); } else player?.play();
+}
+// True full screen only where the page can keep Esc as B (Chrome, Edge). Elsewhere Esc would throw the player out of it.
+const escStaysB = !!navigator.keyboard?.lock;
+async function fullScreen() {
+  if (!document.documentElement.requestFullscreen) return;   // iPhone Safari has no full screen for pages
+  await document.documentElement.requestFullscreen().catch(() => {});
+  navigator.keyboard?.lock?.(["Escape"]).catch(() => {});   // hold Esc to leave full screen
+}
 function start() {
-  if (player || !rom) return;
+  if (!rom) return;
+  if (player) { enterPlay(); return; }
   audio = new (window.AudioContext || window.webkitAudioContext)();
-  $("#go").remove();
   boot();
+  enterPlay();
+  if (escStaysB) fullScreen();
   setInterval(() => { if (!document.hidden) player.storeIfChanged(); }, 1000);
-  document.addEventListener("visibilitychange", () => document.hidden ? player.pause() : player.play());
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) player.pause(); else if (playing() && !menuOpen()) player.play();
+  });
   addEventListener("pagehide", () => player.pause());
   addEventListener("pointerdown", () => player.wake(), true);
 }
 $("#go").addEventListener("click", start);
+$("#menubtn").onclick = () => setMenu(true);
+$("#resume").onclick = () => setMenu(false);
+$("#leave").onclick = () => { if (history.state?.play) history.back(); else exitPlay(); };
 
 $("#dl").onclick = () => {
   if (!player) return;
@@ -323,13 +390,15 @@ $("#file").onchange = async () => {
   player = null;
   localStorage.setItem(SAVE_KEY, toB64(bytes));
   boot();
+  if (playing()) setMenu(false);
   say(`Loaded ${f.name}. Pick CONTINUE on the title screen.`);
 };
 
 $("#fs").onclick = async () => {
   if (document.fullscreenElement) return document.exitFullscreen();
-  await $("#stage").requestFullscreen();
-  navigator.keyboard?.lock?.(["Escape"]).catch(() => {});   // Chrome: Esc stays B; hold Esc to leave full screen
+  if (!playing()) start();
+  await fullScreen();
+  if (!escStaysB) say("In this browser Esc also leaves full screen. Backspace is B too.");
 };
 document.addEventListener("fullscreenchange", () => setTimeout(fit, 50));
 
