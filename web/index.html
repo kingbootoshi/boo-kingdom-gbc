@@ -63,6 +63,14 @@
   .keys b { color:var(--gold1); font-weight:normal; margin-right:4px; }
   kbd { display:inline-block; min-width:20px; padding:3px 5px 2px; margin:0 2px; text-align:center; font:8px var(--px);
     background:linear-gradient(180deg, var(--gold1), var(--gold2)); border:2px solid var(--wood); color:var(--wood); }
+  #first { flex:none; display:flex; flex-direction:column; min-height:100vh; min-height:100svh; }
+  .cart { align-self:center; width:calc(100% - 32px); max-width:720px; margin:22px 0 8px; padding:16px 20px; font-size:9px; line-height:2; color:#fff;
+    background:rgba(26,26,46,.92); border:3px solid var(--wood); box-shadow:4px 4px #0006; }
+  .cart h2 { margin:0 0 8px; font:12px var(--px); color:var(--gold1); }
+  .cart h3 { margin:16px 0 4px; font:9px var(--px); color:var(--blue1); }
+  .cart p, .cart ol { margin:6px 0; } .cart ol { padding-left:24px; }
+  .cart pre, .cart code { font:8px/2 var(--px); color:var(--cream); }
+  .cart pre { margin:6px 0; padding:10px 12px; white-space:pre-wrap; overflow-wrap:anywhere; background:#10101c; border:2px solid var(--wood); }
   footer { padding:4px 20px 16px; color:var(--cream); font-size:8px; text-align:center; background:var(--dirt); line-height:2.2; }
   @media (pointer: coarse) {
     .keys, #fs { display:none; }
@@ -128,6 +136,7 @@
 </style>
 </head>
 <body>
+<div id="first">
 <div id="sky">
 <header>
   <h1 class="outline">BOO QUEST</h1>
@@ -171,6 +180,26 @@
     <div><b>START</b><kbd>SPACE</kbd> <b>SELECT</b><kbd>SHIFT</kbd></div>
   </div>
 </main>
+</div>
+  <section class="cart" id="cart" aria-labelledby="cart-h">
+    <h2 id="cart-h">PLAY ON A REAL GAME BOY</h2>
+    <p>Get <a href="https://github.com/kingbootoshi/boo-kingdom-gbc/releases/latest/download/boo-kingdom.gbc">boo-kingdom.gbc</a> from the <a href="https://github.com/kingbootoshi/boo-kingdom-gbc/releases/latest">latest release</a>. Game Boy Color only. 1 MB ROM, MBC5 with 32 KB battery save.</p>
+    <h3>On a ModRetro Chromatic (DevDay Edition)</h3>
+    <p>You need the setup from ModRetro's <a href="https://modretro.com/00011">DevDay quickstart guide</a>: updated firmware, Developer Mode turned on, and your AI coding agent with the ModRetro Chromatic plugin installed.</p>
+    <ol>
+      <li>Put the cartridge you want to use in your Chromatic. The demo cartridge works.</li>
+      <li>Connect the Chromatic to your computer with USB and turn it on.</li>
+      <li>Give your agent this prompt:</li>
+    </ol>
+    <pre>Use the ModRetro Chromatic plugin to flash Boo Quest to the cartridge in my connected Chromatic.
+Download the ROM from https://github.com/kingbootoshi/boo-kingdom-gbc/releases/latest/download/boo-kingdom.gbc
+It is an original homebrew game, 1 MB, MBC5 with battery save.
+After flashing, tell me to turn the Chromatic off and on to start it.</pre>
+    <p>Flashing replaces the game that is on that cartridge now.</p>
+    <p>Want to try it before you flash? Ask your agent: <code>Stream a live demo of the Boo Quest ROM to my connected Chromatic.</code> The game runs on your computer and the Chromatic shows it. Nothing is written to your cartridge.</p>
+    <h3>On another Game Boy Color</h3>
+    <p>Copy the ROM to a flash cartridge, like an EverDrive GB X7, or write it to an MBC5 cart with battery save.</p>
+  </section>
 <footer>
   Made by Bootoshi (<a href="https://x.com/kingbootoshi">@kingbootoshi</a>).
   <a href="https://github.com/kingbootoshi/boo-kingdom-gbc/blob/master/GUIDE.md">Game guide</a>.
@@ -317,6 +346,7 @@ const KEYMAP = {
   Enter: "a", NumpadEnter: "a", Escape: "b", Backspace: "b",
   Space: "start", ShiftLeft: "select", ShiftRight: "select",
 };
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "Space"]);
 const held = Object.fromEntries(BUTTONS.map(k => [k, false]));
 const keyboard = new Map(), touch = new Set();
 function sync() {
@@ -335,6 +365,8 @@ addEventListener("keydown", e => {
   if (menuOpen()) { if (e.code === "Escape") { e.preventDefault(); setMenu(false); } return; }
   const k = KEYMAP[e.code];
   if (!k) return;
+  // Off the game, links and buttons keep Enter and the page keeps its scroll keys; the rest start the game.
+  if (!playing() && (e.target.closest?.("a, button, input") || SCROLL_KEYS.has(e.code))) return;
   e.preventDefault();
   if (!player || !playing()) { start(); return; }
   keyboard.set(e.code, k); player.wake(); sync();
