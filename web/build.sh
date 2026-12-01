@@ -15,6 +15,7 @@ fetch() {  # url, out, sha256 ("-" skips the check, for the license text)
 
 mkdir -p dist/emu
 cp index.html og.png icon.png dist/
+cp -r art fonts dist/
 fetch "$BINJGB/docs/binjgb.js" dist/emu/binjgb.js a68e5854b5d68339a34c0aa0b6dbeacd615ed316657ee17b63dafa5e00561b09
 fetch "$BINJGB/docs/binjgb.wasm" dist/emu/binjgb.wasm 52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b
 fetch "$BINJGB/LICENSE" dist/emu/LICENSE -

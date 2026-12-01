@@ -21,82 +21,96 @@
 <meta name="twitter:title" content="Boo Quest: play it in your browser">
 <meta name="twitter:description" content="A Game Boy Color RPG. Befriend Boos, roll dice for everything, rebuild the kingdom. Free to play, and your progress saves.">
 <meta name="twitter:image" content="https://boos.quest/og.png">
-<meta name="theme-color" content="#09090d">
+<meta name="theme-color" content="#6285d4">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="art/sky.webp" as="image">
+<link rel="preload" href="art/ground.webp" as="image">
+<link rel="preload" href="fonts/PressStart2P-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --bg:#09090d; --p:#7c3aed; --p2:#a78bfa; --key:#1f1830; --line:rgba(167,139,250,.45); --dim:rgba(255,255,255,.62); }
+  @font-face { font-family:"Press Start 2P"; src:url(fonts/PressStart2P-400.woff2) format("woff2"); font-display:swap; }
+  :root { --sky:#6285d4; --dirt:#3f2d2a; --ink:#1a1a2e; --wood:#3a2410; --gold1:#f5c542; --gold2:#c98a1f;
+    --blue1:#a8d4f7; --blue2:#3f8fd6; --brown1:#8b4513; --brown2:#654321; --cream:#ffe9c9; --px:"Press Start 2P", monospace; }
   * { box-sizing:border-box; }
-  html, body { margin:0; height:100%; background:var(--bg); color:#fff; overscroll-behavior:none;
-    font:15px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; }
+  html, body { margin:0; height:100%; background:var(--dirt); color:#fff; overscroll-behavior:none; font:10px/1.8 var(--px); }
   body { display:flex; flex-direction:column; min-height:100%; }
-  a { color:var(--p2); }
-  header { display:flex; align-items:center; gap:14px; padding:12px 20px; }
-  header h1 { margin:0; font:800 20px system-ui; letter-spacing:.02em; }
+  a { color:var(--gold1); }
+  .outline { text-shadow:2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  #sky { flex:1; display:flex; flex-direction:column; min-height:0; background:var(--sky) url(art/sky.webp) center bottom / cover no-repeat; image-rendering:pixelated; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 20px; }
+  header h1 { margin:0; font:20px var(--px); color:var(--gold1); letter-spacing:.04em; }
   header .sp { flex:1; }
-  header a.btn, button.btn { font:600 14px system-ui; color:#fff; text-decoration:none; cursor:pointer;
-    padding:8px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.07); }
-  button.btn:hover, header a.btn:hover { background:rgba(255,255,255,.14); }
-  button.btn:disabled { opacity:.4; cursor:default; }
-  main { flex:1; display:flex; flex-direction:column; align-items:center; gap:16px; padding:0 16px 20px; min-height:0; }
-  #stage { position:relative; flex:1; width:100%; min-height:0; display:flex; align-items:center; justify-content:center; }
-  canvas { display:block; background:#000; image-rendering:pixelated; image-rendering:crisp-edges; border-radius:6px;
-    box-shadow:0 0 0 1px rgba(167,139,250,.3), 0 18px 60px rgba(124,58,237,.3); }
-  #go { position:absolute; inset:0; display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
-    background:rgba(9,9,13,.72); border-radius:6px; cursor:pointer; text-align:center; padding:16px; }
-  #go strong { font:800 22px system-ui; padding:14px 30px; border-radius:16px; background:var(--p); border:1px solid var(--p2); }
-  #go span { color:var(--dim); font-size:14px; }
-  .bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
-  #msg { min-height:20px; color:var(--dim); font-size:14px; text-align:center; }
-  .keys { display:grid; grid-template-columns:repeat(3, auto); gap:6px 26px; color:var(--dim); font-size:14px; }
-  .keys b { color:#fff; font-weight:600; }
-  kbd { display:inline-block; min-width:22px; padding:1px 6px; margin:0 1px; border-radius:6px; text-align:center;
-    background:var(--key); border:1px solid var(--line); color:#fff; font:600 12px ui-monospace, monospace; }
-  footer { padding:10px 20px 16px; color:rgba(255,255,255,.45); font-size:13px; text-align:center; }
-  footer a { color:rgba(255,255,255,.7); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 18px; font:10px var(--px);
+    text-transform:uppercase; text-decoration:none; cursor:pointer; border:3px solid var(--wood); color:var(--wood); box-shadow:4px 4px #0006;
+    background:linear-gradient(180deg, var(--gold1), var(--gold2)); text-shadow:1px 1px 0 rgba(255,245,214,.4); transition:transform .15s, box-shadow .15s; }
+  .btn.blue { background:linear-gradient(180deg, var(--blue1), var(--blue2)); border-color:#10202e; color:#10202e; text-shadow:1px 1px 0 rgba(255,255,255,.45); }
+  .btn.brown { background:linear-gradient(180deg, var(--brown1), var(--brown2)); color:var(--cream); text-shadow:none; }
+  .btn:hover:not(:disabled) { transform:translateY(-3px); box-shadow:4px 7px #0006; }
+  .btn:disabled { filter:grayscale(.7) brightness(.8); cursor:default; }
+  #stage { position:relative; flex:1; width:100%; min-height:0; display:flex; align-items:center; justify-content:center; padding:6px 16px 22px; }
+  canvas { display:block; background:#000; image-rendering:pixelated; image-rendering:crisp-edges;
+    outline:6px solid var(--ink); box-shadow:10px 10px 0 6px #0006; }
+  #go { position:absolute; display:flex; flex-direction:column; gap:16px; align-items:center; justify-content:center;
+    background:rgba(16,32,46,.35); cursor:pointer; text-align:center; padding:16px; }
+  #go strong { font-weight:normal; height:auto; min-height:44px; padding:10px 18px; line-height:1.7; }
+  #go span { font-size:9px; color:#fff; max-width:36ch; background:var(--ink); border:3px solid var(--wood); padding:8px 12px; box-shadow:4px 4px #0006; }
+  #ground { background:url(art/ground.webp) center top / auto 220px repeat-x var(--dirt); padding:46px 16px 14px;
+    display:flex; flex-direction:column; align-items:center; gap:14px; image-rendering:pixelated; }
+  .bar { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center; }
+  #msg { min-height:18px; font-size:9px; text-align:center; }
+  .keys { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 26px; padding:12px 18px; font-size:9px;
+    background:rgba(26,26,46,.92); border:3px solid var(--wood); box-shadow:4px 4px #0006; }
+  .keys b { color:var(--gold1); font-weight:normal; margin-right:4px; }
+  kbd { display:inline-block; min-width:20px; padding:3px 5px 2px; margin:0 2px; text-align:center; font:8px var(--px);
+    background:linear-gradient(180deg, var(--gold1), var(--gold2)); border:2px solid var(--wood); color:var(--wood); }
+  footer { padding:4px 20px 16px; color:var(--cream); font-size:8px; text-align:center; background:var(--dirt); line-height:2.2; }
   /* touch pad: shown only on touch screens */
   #pad { display:none; width:100%; max-width:520px; grid-template:"dpad face" auto "select start" auto / 1fr 1fr; gap:14px 0;
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action:none; }
-  .dpad { grid-area:dpad; justify-self:center; position:relative; width:150px; height:150px; }
-  .dpad i { position:absolute; background:var(--key); border:1px solid var(--line); }
-  .dpad .h { left:0; right:0; top:33%; bottom:33%; border-radius:10px; } .dpad .v { top:0; bottom:0; left:33%; right:33%; border-radius:10px; }
+  .dpad { grid-area:dpad; justify-self:center; position:relative; width:150px; height:150px; filter:drop-shadow(4px 4px 0 #0006); }
+  .dpad i { position:absolute; background:var(--ink); border:3px solid var(--wood); }
+  .dpad .h { left:0; right:0; top:33%; bottom:33%; } .dpad .v { top:0; bottom:0; left:33%; right:33%; }
   .dpad .c { left:33%; right:33%; top:33%; bottom:33%; border:0; }
   .face { grid-area:face; justify-self:center; align-self:center; position:relative; width:170px; height:122px; }
-  .key { position:absolute; display:flex; align-items:center; justify-content:center; background:var(--key);
-    border:1px solid var(--line); color:rgba(255,255,255,.8); font:700 20px system-ui; }
-  .key.on { background:var(--p); border-color:var(--p2); color:#fff; }
+  .key { position:absolute; display:flex; align-items:center; justify-content:center; font:16px var(--px);
+    border:3px solid var(--wood); color:var(--wood); box-shadow:4px 4px #0006; background:linear-gradient(180deg, var(--gold1), var(--gold2)); }
+  .key.b { background:linear-gradient(180deg, var(--blue1), var(--blue2)); border-color:#10202e; color:#10202e; }
+  .key.sys { background:linear-gradient(180deg, var(--brown1), var(--brown2)); color:var(--cream); }
+  .key.on { filter:brightness(1.3); transform:translate(2px, 2px); box-shadow:2px 2px #0006; }
   .face .key { width:72px; height:72px; border-radius:50%; } .face .a { right:0; top:0; } .face .b { left:0; bottom:0; }
-  .sys { position:relative; width:76px; height:30px; border-radius:15px; font:600 12px system-ui; letter-spacing:.04em; }
+  .sys { position:relative; width:84px; height:32px; font-size:8px; }
   .select { grid-area:select; justify-self:end; margin-right:11px; } .start { grid-area:start; justify-self:start; margin-left:11px; }
   @media (pointer: coarse) {
     #pad { display:grid; } .keys, #fs { display:none; }
-    main { gap:12px; } header { padding:10px 14px; } header h1 { font-size:17px; }
+    header { padding:10px 14px; } header h1 { font-size:14px; } #ground { gap:12px; padding-top:40px; }
   }
-  :fullscreen #stage { background:var(--bg); }
+  :fullscreen #stage { background:var(--sky) url(art/sky.webp) center bottom / cover no-repeat; }
 </style>
 </head>
 <body>
+<div id="sky">
 <header>
-  <h1>Boo Quest</h1>
+  <h1 class="outline">BOO QUEST</h1>
   <span class="sp"></span>
-  <a class="btn" href="https://github.com/kingbootoshi/boo-kingdom-gbc/releases/latest">Get the ROM</a>
+  <a class="btn blue" href="https://github.com/kingbootoshi/boo-kingdom-gbc/releases/latest">Get the ROM</a>
 </header>
-<main>
   <div id="stage">
     <canvas id="lcd" width="160" height="144" aria-label="Game screen"></canvas>
-    <div id="go" role="button" tabindex="0"><strong id="gotext">Loading</strong><span id="gonote">Sound on. Your progress saves in this browser.</span></div>
+    <div id="go" role="button" tabindex="0"><strong class="btn" id="gotext">Loading</strong><span class="outline" id="gonote">Sound on. Your progress saves in this browser.</span></div>
   </div>
+</div>
+<main id="ground">
   <div class="bar">
     <button class="btn" id="dl" disabled>Download save</button>
-    <button class="btn" id="ul" disabled>Load save file</button>
-    <button class="btn" id="fs">Full screen</button>
+    <button class="btn blue" id="ul" disabled>Load save file</button>
+    <button class="btn brown" id="fs">Full screen</button>
     <input type="file" id="file" accept=".sav,.srm" hidden>
   </div>
-  <div id="msg" aria-live="polite"></div>
+  <div id="msg" class="outline" aria-live="polite"></div>
   <div class="keys">
-    <div><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows or numpad <kbd>8</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd></div>
-    <div><b>A</b> <kbd>Enter</kbd> &nbsp; <b>B</b> <kbd>Esc</kbd> or <kbd>Backspace</kbd></div>
-    <div><b>Start</b> <kbd>Space</kbd> &nbsp; <b>Select</b> <kbd>Shift</kbd></div>
+    <div><b>MOVE</b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> arrows numpad <kbd>8</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd></div>
+    <div><b>A</b><kbd>ENTER</kbd> <b>B</b><kbd>ESC</kbd><kbd>BKSP</kbd></div>
+    <div><b>START</b><kbd>SPACE</kbd> <b>SELECT</b><kbd>SHIFT</kbd></div>
   </div>
   <div id="pad">
     <div class="dpad" data-k="dpad"><i class="h"></i><i class="v"></i><i class="c"></i></div>
@@ -105,8 +119,8 @@
   </div>
 </main>
 <footer>
-  Made by Bootoshi (<a href="https://x.com/kingbootoshi">@kingbootoshi</a>). Read the
-  <a href="https://github.com/kingbootoshi/boo-kingdom-gbc/blob/master/GUIDE.md">game guide</a>.
+  Made by Bootoshi (<a href="https://x.com/kingbootoshi">@kingbootoshi</a>).
+  <a href="https://github.com/kingbootoshi/boo-kingdom-gbc/blob/master/GUIDE.md">Game guide</a>.
   Runs on <a href="https://github.com/binji/binjgb">binjgb</a> (MIT).
 </footer>
 <script src="emu/binjgb.js"></script>
@@ -321,6 +335,9 @@ document.addEventListener("fullscreenchange", () => setTimeout(fit, 50));
 
 (async () => {
   [mod, rom] = await Promise.all([Binjgb(), fetch(ROM_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })]);
+  const title = new Image();
+  title.onload = () => { if (!player) $("#lcd").getContext("2d", { alpha: false }).drawImage(title, 0, 0); };
+  title.src = "art/title.png";
   $("#gotext").textContent = matchMedia("(pointer: coarse)").matches ? "Tap to play" : "Click or press Enter to play";
   $("#ul").disabled = false;
   if (localStorage.getItem(SAVE_KEY)) $("#gonote").textContent = "Your save from last time is here. Pick CONTINUE.";
