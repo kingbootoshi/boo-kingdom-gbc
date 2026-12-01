@@ -346,6 +346,7 @@ const KEYMAP = {
   Enter: "a", NumpadEnter: "a", Escape: "b", Backspace: "b",
   Space: "start", ShiftLeft: "select", ShiftRight: "select",
 };
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "Space"]);
 const held = Object.fromEntries(BUTTONS.map(k => [k, false]));
 const keyboard = new Map(), touch = new Set();
 function sync() {
@@ -364,6 +365,8 @@ addEventListener("keydown", e => {
   if (menuOpen()) { if (e.code === "Escape") { e.preventDefault(); setMenu(false); } return; }
   const k = KEYMAP[e.code];
   if (!k) return;
+  // Off the game, links and buttons keep Enter and the page keeps its scroll keys; the rest start the game.
+  if (!playing() && (e.target.closest?.("a, button, input") || SCROLL_KEYS.has(e.code))) return;
   e.preventDefault();
   if (!player || !playing()) { start(); return; }
   keyboard.set(e.code, k); player.wake(); sync();
