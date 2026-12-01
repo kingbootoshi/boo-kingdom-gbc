@@ -318,7 +318,7 @@ function boot() {
 }
 // Play mode shows only the game. It is a history entry, so the browser's Back button leaves it.
 function enterPlay() {
-  if (!playing()) { document.body.classList.add("playing"); history.pushState({ play: 1 }, "", "#play"); }
+  if (!playing()) { document.body.classList.add("playing"); if (!history.state?.play) history.pushState({ play: 1 }, "", "#play"); }
   $("#go").hidden = true;
   fit();
   player.play();
@@ -347,17 +347,18 @@ async function fullScreen() {
 }
 function start() {
   if (!rom) return;
-  if (player) { enterPlay(); return; }
-  audio = new (window.AudioContext || window.webkitAudioContext)();
-  boot();
+  if (!player) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    boot();
+    setInterval(() => { if (!document.hidden) player.storeIfChanged(); }, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) player.pause(); else if (playing() && !menuOpen()) player.play();
+    });
+    addEventListener("pagehide", () => player.pause());
+    addEventListener("pointerdown", () => player.wake(), true);
+  }
   enterPlay();
   if (escStaysB) fullScreen();
-  setInterval(() => { if (!document.hidden) player.storeIfChanged(); }, 1000);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) player.pause(); else if (playing() && !menuOpen()) player.play();
-  });
-  addEventListener("pagehide", () => player.pause());
-  addEventListener("pointerdown", () => player.wake(), true);
 }
 $("#go").addEventListener("click", start);
 $("#menubtn").onclick = () => setMenu(true);
@@ -390,7 +391,7 @@ $("#file").onchange = async () => {
   player = null;
   localStorage.setItem(SAVE_KEY, toB64(bytes));
   boot();
-  if (playing()) setMenu(false);
+  if (playing()) setMenu(false); else player.pause();
   say(`Loaded ${f.name}. Pick CONTINUE on the title screen.`);
 };
 
