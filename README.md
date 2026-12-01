@@ -35,6 +35,10 @@ Get `boo-kingdom.gbc` from the [latest release](../../releases/latest). Version 
 
 ## How to play
 
+### In your browser
+
+Play at [boos.quest](https://boos.quest). Your progress saves in that browser, and the menu lets you download the save file.
+
 ### On a ModRetro Chromatic (DevDay Edition)
 
 You need the setup from ModRetro's [DevDay quickstart guide](https://modretro.com/00011): updated firmware, Developer Mode turned on, and your AI coding agent with the ModRetro Chromatic plugin installed.
