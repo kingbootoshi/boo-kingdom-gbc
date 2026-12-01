@@ -305,6 +305,8 @@ $("#file").onchange = async () => {
     return;
   }
   if (localStorage.getItem(SAVE_KEY) && !confirm("Load this file? It replaces the progress saved in this browser. Download your current save first if you want to keep it.")) return;
+  player.destroy();   // its last store runs now, so it cannot overwrite the loaded file afterwards
+  player = null;
   localStorage.setItem(SAVE_KEY, toB64(bytes));
   boot();
   say(`Loaded ${f.name}. Pick CONTINUE on the title screen.`);
@@ -320,6 +322,7 @@ document.addEventListener("fullscreenchange", () => setTimeout(fit, 50));
 (async () => {
   [mod, rom] = await Promise.all([Binjgb(), fetch(ROM_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })]);
   $("#gotext").textContent = matchMedia("(pointer: coarse)").matches ? "Tap to play" : "Click or press Enter to play";
+  $("#ul").disabled = false;
   if (localStorage.getItem(SAVE_KEY)) $("#gonote").textContent = "Your save from last time is here. Pick CONTINUE.";
 })().catch(() => { $("#gotext").textContent = "The game couldn't load"; $("#gonote").textContent = "Reload the page to try again."; });
 </script>
