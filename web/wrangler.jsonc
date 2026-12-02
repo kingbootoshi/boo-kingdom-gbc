@@ -1,7 +1,10 @@
 {
   "name": "boo-quest",
   "compatibility_date": "2026-11-20",
-  "assets": { "directory": "./dist" },
+  "main": "worker.js",
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
   "workers_dev": false,
-  "routes": [{ "pattern": "boos.quest/*", "zone_name": "boos.quest" }]
+  "routes": [{ "pattern": "boos.quest/*", "zone_name": "boos.quest" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "boo-quest-players", "database_id": "1c62a4eb-ce24-4f35-a42f-1d84ff8299eb" }],
+  "ratelimits": [{ "name": "PING_LIMIT", "namespace_id": "47012", "simple": { "limit": 30, "period": 60 } }]
 }
