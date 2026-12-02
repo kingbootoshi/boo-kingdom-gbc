@@ -11,13 +11,13 @@ function parse(text) {
   if (!b || !ID.test(b.id) || !int(b.played, 0, 1)) return null;
   const s = b.save;
   if (s === null) return { id: b.id, played: b.played, save: null };
-  if (!s || !int(s.stage, 1, 3) || !int(s.level, 1, 99) || !int(s.seconds, 0, 65535) || !int(s.boos, 0, 112) || !int(s.areas, 0, 64)) return null;
+  if (!s || !int(s.stage, 1, 3) || !int(s.level, 1, 256) || !int(s.seconds, 0, 65535) || !int(s.boos, 0, 112) || !int(s.areas, 0, 64)) return null;
   return { id: b.id, played: b.played, save: s };
 }
 
-const UPSERT = `INSERT INTO players (id, first_day, last_day, played, has_save, stage, level, seconds, boos, areas)
-  VALUES (?1, ?2, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
-  ON CONFLICT (id) DO UPDATE SET last_day = excluded.last_day,
+const UPSERT = `INSERT INTO players (id, first_day, last_day, played, has_save, stage, level, seconds, boos, areas, last_play_day)
+  VALUES (?1, ?2, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+  ON CONFLICT (id) DO UPDATE SET last_day = excluded.last_day, last_play_day = coalesce(excluded.last_play_day, last_play_day),
     played = max(played, excluded.played), has_save = max(has_save, excluded.has_save),
     stage = max(stage, excluded.stage), level = max(level, excluded.level), seconds = max(seconds, excluded.seconds),
     boos = max(boos, excluded.boos), areas = max(areas, excluded.areas)`;
@@ -35,7 +35,7 @@ export default {
     const s = p.save || { stage: 0, level: 0, seconds: 0, boos: 0, areas: 0 };
     const day = new Date().toISOString().slice(0, 10);
     try {
-      await env.DB.prepare(UPSERT).bind(p.id, day, p.played, p.save ? 1 : 0, s.stage, s.level, s.seconds, s.boos, s.areas).run();
+      await env.DB.prepare(UPSERT).bind(p.id, day, p.played, p.save ? 1 : 0, s.stage, s.level, s.seconds, s.boos, s.areas, p.played ? day : null).run();
     } catch {
       return reply(503);
     }

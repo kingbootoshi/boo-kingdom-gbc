@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 where=--remote; [ "${1:-}" = --local ] && where=--local
 export CLOUDFLARE_API_TOKEN="${CLOUDFLARE_BOOS_QUEST_WORKER_DEPLOY_TOKEN:-}"
 sql="SELECT count(*) AS visitors, sum(played) AS played,
-  sum(played AND last_day >= date('now', '-6 days')) AS played7, sum(first_day = date('now')) AS new_today,
+  sum(last_play_day >= date('now', '-6 days')) AS played7, sum(first_day = date('now')) AS new_today,
   sum(has_save) AS saves, sum(stage = 1) AS c1, sum(stage = 2) AS c1done, sum(stage = 3) AS c2done,
   (SELECT seconds FROM players WHERE has_save ORDER BY seconds LIMIT 1 OFFSET (SELECT count(*) / 2 FROM players WHERE has_save)) AS mid_seconds,
   (SELECT level FROM players WHERE has_save ORDER BY level LIMIT 1 OFFSET (SELECT count(*) / 2 FROM players WHERE has_save)) AS mid_level
