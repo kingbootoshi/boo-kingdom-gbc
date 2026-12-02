@@ -1,0 +1,72 @@
+== curl -sI http://127.0.0.1:8788/
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=0, must-revalidate
+ETag: "27592f3ebd6d69312e36e7b661c3b958"
+CF-Cache-Status: HIT
+content-security-policy: frame-ancestors 'none'
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== curl -sI http://127.0.0.1:8788/boo-quest.gbc
+HTTP/1.1 200 OK
+Content-Type: application/octet-stream
+Cache-Control: public, max-age=0, must-revalidate
+ETag: "0c8bedb3c18d01a5c1d838eb2e18e383"
+CF-Cache-Status: HIT
+content-security-policy: frame-ancestors 'none'
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== curl -sI http://127.0.0.1:8788/emu/binjgb.wasm
+HTTP/1.1 200 OK
+Content-Type: application/wasm
+Cache-Control: public, max-age=0, must-revalidate
+ETag: "b29d32f4f3489d5cfb36389147f04836"
+CF-Cache-Status: HIT
+content-security-policy: frame-ancestors 'none'
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== curl -sI http://127.0.0.1:8788/emu/binjgb.js
+HTTP/1.1 200 OK
+Content-Type: text/javascript; charset=utf-8
+Cache-Control: public, max-age=0, must-revalidate
+ETag: "90b49e023f6cd517d7eaa60be2b80004"
+CF-Cache-Status: HIT
+content-security-policy: frame-ancestors 'none'
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== curl -sI http://127.0.0.1:8788/fonts/PressStart2P-400.woff2
+HTTP/1.1 200 OK
+Content-Type: font/woff2
+Cache-Control: public, max-age=0, must-revalidate
+ETag: "a471e250fb97ac2a28f3c00727832f84"
+CF-Cache-Status: HIT
+content-security-policy: frame-ancestors 'none'
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== curl -sI http://127.0.0.1:8788/icon.png
+HTTP/1.1 200 OK
+Content-Type: image/png
+Cache-Control: public, max-age=0, must-revalidate
+ETag: "e7d57c0bd1e57449611daf5f80f4089e"
+CF-Cache-Status: HIT
+content-security-policy: frame-ancestors 'none'
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
