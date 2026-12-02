@@ -204,6 +204,7 @@ After flashing, tell me to turn the Chromatic off and on to start it.</pre>
   Made by Bootoshi (<a href="https://x.com/kingbootoshi">@kingbootoshi</a>).
   <a href="https://github.com/kingbootoshi/boo-kingdom-gbc/blob/master/GUIDE.md">Game guide</a>.
   Runs on <a href="https://github.com/binji/binjgb">binjgb</a> (MIT).
+  We count plays and how far saves get, using a random id. No names, no ads, no cookies.
 </footer>
 <script src="emu/binjgb.js"></script>
 <script>
@@ -266,6 +267,44 @@ function toB64(bytes) {
   return btoa(s);
 }
 const fromB64 = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+// Anonymous play counter: a random id per browser plus a spoiler-free summary of the furthest save.
+// Fire-and-forget: nothing waits on it, and a blocked or failed ping changes nothing in the game.
+const ID_KEY = "boo-quest-id";
+const SAVE_SIZES = [0, 568, 792, 800, 817, 818, 822, 826, 858];   // src/state.h SAVE_SIZES, by save version
+function fletcher(p) {
+  let a = 0, b = 0;
+  for (const v of p) { a = (a + v) % 255; b = (b + a) % 255; }
+  return b << 8 | a;
+}
+// Mirrors slot_ok() in src/engine/state.c: 3 profiles of 2 slots, 12-byte header, then the Save struct.
+function progress(s) {
+  let best = null;
+  for (let o = 0; o < 3 * 0x800; o += 0x400) {
+    const d = o + 12, len = s[o + 6] | s[o + 7] << 8;
+    if (s[o] !== 66 || s[o + 1] !== 79 || s[o + 2] !== 79 || s[o + 3] !== 75) continue;   // "BOOK"
+    if ((s[o + 10] | s[o + 11] << 8) !== 0x0A71 || !SAVE_SIZES[s[d]] || len !== SAVE_SIZES[s[d]]) continue;
+    if ((s[o + 8] | s[o + 9] << 8) !== fletcher(s.subarray(d, d + len))) continue;
+    const flag = f => { const i = f < 512 ? 482 + (f >> 3) : 826 + (f - 512 >> 3); return i < len ? s[d + i] >> (f & 7) & 1 : 0; };
+    const bits = (at, n) => { let c = 0; for (let i = at; i < Math.min(at + n, len); i++) for (let v = s[d + i]; v; v &= v - 1) c++; return c; };
+    const r = { stage: flag(537) ? 3 : flag(102) ? 2 : 1,   // ch2_done, game_done (data/save_ledger.json)
+      level: 1 + (len > 568 ? s[d + 568] : 0), seconds: s[d + 566] | s[d + 567] << 8, boos: bits(20, 14), areas: bits(800, 8) };
+    if (!best || r.stage > best.stage || r.stage === best.stage && r.seconds > best.seconds) best = r;
+  }
+  return best;
+}
+let pressedPlay = 0;
+function ping() {
+  try {
+    let id = localStorage.getItem(ID_KEY);
+    if (!id) {
+      id = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, "-").replace(/\//g, "_").slice(0, 22);
+      localStorage.setItem(ID_KEY, id);
+    }
+    const saved = localStorage.getItem(SAVE_KEY);
+    navigator.sendBeacon("/api/ping", JSON.stringify({ id, played: pressedPlay, save: saved ? progress(fromB64(saved)) : null }));
+  } catch {}
+}
 
 class Player {
   constructor(mod, rom, audio) {
@@ -443,13 +482,14 @@ function start() {
     boot();
     setInterval(() => { if (!document.hidden) player.storeIfChanged(); }, 1000);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) player.pause(); else if (playing() && !menuOpen()) player.play();
+      if (document.hidden) { player.pause(); ping(); } else if (playing() && !menuOpen()) player.play();
     });
     addEventListener("pagehide", () => player.pause());
     addEventListener("pointerdown", () => player.wake(), true);
   }
   enterPlay();
   if (escStaysB) fullScreen();
+  if (!pressedPlay) { pressedPlay = 1; ping(); }
 }
 $("#go").addEventListener("click", start);
 $("#menubtn").onclick = () => setMenu(true);
@@ -502,6 +542,7 @@ document.addEventListener("fullscreenchange", () => setTimeout(fit, 50));
   $("#gotext").textContent = matchMedia("(pointer: coarse)").matches ? "Tap to play" : "Click or press Enter to play";
   $("#ul").disabled = false;
   if (localStorage.getItem(SAVE_KEY)) $("#gonote").textContent = "Your save from last time is here. Pick CONTINUE.";
+  ping();
 })().catch(() => { $("#gotext").textContent = "The game couldn't load"; $("#gonote").textContent = "Reload the page to try again."; });
 </script>
 </body>
