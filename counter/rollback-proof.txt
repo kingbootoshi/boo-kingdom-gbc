@@ -1,0 +1,22 @@
+Uploaded boo-quest-rollback-test (0.94 sec)
+Current Version ID: 13d4e098-10b2-480e-bd6d-7214e872ee08
+v1=13d4e098-10b2-480e-bd6d-7214e872ee08
+Current Version ID: 33065296-c339-4460-b652-4199e3ff8498
+before rollback: 33065296-c339-4460-b652-4199e3ff8498
+│
+╰  SUCCESS  Worker Version 13d4e098-10b2-480e-bd6d-7214e872ee08 has been deployed to 100% of traffic.
+
+Current Version ID: 13d4e098-10b2-480e-bd6d-7214e872ee08
+rollback command seconds: 1.943565190
+after rollback: 13d4e098-10b2-480e-bd6d-7214e872ee08
+───────────────────────────────────────────────
+Successfully deleted boo-quest-rollback-test
+Current Version ID: 98a7d30e-2aa9-40e3-82b5-8487c797e721
+env.DB (boo-quest-players)              D1 Database      
+env.PING_LIMIT (30 requests/60s)        Rate Limit       
+Current Version ID: 8257dacc-6109-466b-83fb-1f55df9902b1
+before rollback: 8257dacc-6109-466b-83fb-1f55df9902b1
+╰  SUCCESS  Worker Version 98a7d30e-2aa9-40e3-82b5-8487c797e721 has been deployed to 100% of traffic.
+rollback command seconds: 2.228309656
+v1=98a7d30e-2aa9-40e3-82b5-8487c797e721 after rollback: 98a7d30e-2aa9-40e3-82b5-8487c797e721
+Successfully deleted boo-quest-rollback-test
