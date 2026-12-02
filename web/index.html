@@ -210,6 +210,7 @@ After flashing, tell me to turn the Chromatic off and on to start it.</pre>
 "use strict";
 const $ = s => document.querySelector(s);
 const ROM_URL = "boo-quest.gbc", SAVE_KEY = "boo-quest-save", SAVE_NAME = "boo-quest.sav";
+const SAVE_SIZE = 32768;   // the ROM header's cart RAM size (0x149 = 3, 32 KB)
 const TICKS_PER_SEC = 4194304, AUDIO_FRAMES = 4096, AUDIO_LATENCY = 0.1, MAX_STEP = 5 / 60;
 const EVENT_NEW_FRAME = 1, EVENT_AUDIO_BUFFER_FULL = 2, EVENT_UNTIL_TICKS = 4;
 let sayTimer = 0;
@@ -469,13 +470,13 @@ $("#ul").onclick = () => $("#file").click();
 $("#file").onchange = async () => {
   const f = $("#file").files[0];
   if (!f) return;
-  const bytes = new Uint8Array(await f.arrayBuffer());
   $("#file").value = "";
-  if (!player) start();
-  if (bytes.byteLength !== player.ramSize()) {
-    say(`That file isn't a Boo Quest save (${bytes.byteLength} bytes, a save is ${player.ramSize()}).`);
+  if (f.size !== SAVE_SIZE) {
+    say(`That file isn't a Boo Quest save (${f.size} bytes, a save is ${SAVE_SIZE}).`);
     return;
   }
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  if (!player) start();
   if (localStorage.getItem(SAVE_KEY) && !confirm("Load this file? It replaces the progress saved in this browser. Download your current save first if you want to keep it.")) return;
   player.destroy();   // its last store runs now, so it cannot overwrite the loaded file afterwards
   player = null;
