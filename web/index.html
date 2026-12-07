@@ -435,16 +435,16 @@ if ("switch" in HTMLInputElement.prototype && matchMedia("(pointer: coarse)").ma
   }
 }
 const BUZZ_MS = { a: 20, b: 20 }, BUZZ_DEFAULT_MS = 12;
+function keysAt(t) {
+  const el = document.elementFromPoint(t.clientX, t.clientY)?.closest("#gb [data-k]");
+  return !el ? [] : el.dataset.k === "dpad" ? dpadDirs(el, t.clientX, t.clientY) : [el.dataset.k];
+}
 function touches(e) {
-  if (!e.target.classList.contains("gb-tick")) e.preventDefault();   // a tick switch needs its tap to become a click
+  // A tick switch needs its tap to become a click; a tap that presses nothing (the d-pad's middle) stays silent.
+  if (!e.target.classList.contains("gb-tick") || e.type === "touchstart" && ![...e.changedTouches].some(t => keysAt(t).length)) e.preventDefault();
   const before = new Set(touch);
   touch.clear();
-  for (const t of e.touches) {
-    const el = document.elementFromPoint(t.clientX, t.clientY)?.closest("#gb [data-k]");
-    if (!el) continue;
-    if (el.dataset.k === "dpad") dpadDirs(el, t.clientX, t.clientY).forEach(k => touch.add(k));
-    else touch.add(el.dataset.k);
-  }
+  for (const t of e.touches) keysAt(t).forEach(k => touch.add(k));
   const pressed = [...touch].filter(k => !before.has(k));
   if (pressed.length && navigator.vibrate) navigator.vibrate(Math.max(...pressed.map(k => BUZZ_MS[k] || BUZZ_DEFAULT_MS)));
   player?.wake(); sync();
